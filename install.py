@@ -19,15 +19,30 @@ PACK_ALIASES = {
     "lifestyle-and-learning": "lifestyle-and-learning",
 }
 
+PLATFORMS = {
+    "claude": "~/.claude/skills",
+    "codex": "~/.agents/skills",
+    "antigravity": "~/.gemini/config/skills",
+    "cursor": "~/.cursor/skills",
+}
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Install UI Motion Core without the heavy library")
-    parser.add_argument("--destination", required=True, help="Target directory for the Core skill")
+    where = parser.add_mutually_exclusive_group(required=True)
+    where.add_argument("--destination", help="Target directory for the Core skill (replaced if it exists)")
+    where.add_argument("--platform", choices=sorted(PLATFORMS), help="Install into an agent's default skills folder")
+    where.add_argument("--zip", action="store_true", help="Write keyarc.zip for claude.ai upload")
     parser.add_argument("--pack", action="append", default=[], help="Optional library pack directory name; repeatable")
     parser.add_argument("--pack-destination", default=None, help="Private destination for selected packs")
     args = parser.parse_args()
 
-    destination = Path(args.destination).expanduser().resolve()
+    if args.zip:
+        out = shutil.make_archive("keyarc", "zip", ROOT, "skill")
+        print(f"Wrote {out}")
+        return 0
+    target_dir = args.destination or f"{PLATFORMS[args.platform]}/keyarc"
+    destination = Path(target_dir).expanduser().resolve()
     if destination == ROOT or ROOT in destination.parents:
         raise SystemExit("Refusing to install inside the repository root.")
     if destination.exists():

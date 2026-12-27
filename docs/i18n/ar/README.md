@@ -23,7 +23,8 @@
 </div>
 
 ```bash
-python3 install.py --destination ~/.claude/skills/ui-motion-video
+python3 install.py --platform claude   # codex / antigravity / cursor
+python3 install.py --zip               # claude.ai
 ```
 
 <div dir="rtl">
@@ -32,6 +33,6 @@ python3 install.py --destination ~/.claude/skills/ui-motion-video
 
 الصوت عبر السكيل الشقيق [Resolui](https://github.com/Aymendjmax/Resol-ui-motion-sound-skill).
 
-مجلد `reference-packs/` مراجع لأطراف أخرى، وليس جزءًا من السكيل ولا يمنح حق نسخها. لا يوجد ملف رخصة بعد.
+مجلد `reference-packs/` مراجع لأطراف أخرى، وليس جزءًا من السكيل ولا يمنح حق نسخها. كود Keyarc وتوثيقه برخصة MIT.
 
 </div>

@@ -36,13 +36,24 @@ Details: [Workflow](docs/guides/workflow.md)
 Requires `ffmpeg` and Python 3.
 
 ```bash
-git clone --filter=blob:none --sparse https://github.com/Aymendjmax/ui-motion-skill
-cd ui-motion-skill && git sparse-checkout set skill docs brand-kit
-pip install pillow requests playwright && playwright install chromium
-python3 install.py --destination ~/.claude/skills/ui-motion-video
+git clone --filter=blob:none --sparse https://github.com/Aymendjmax/Keyarc-ui-motion-video-skill
+cd Keyarc-ui-motion-video-skill && git sparse-checkout set skill docs brand-kit
+pip install -r requirements.txt && playwright install chromium
 ```
 
-> The installer **replaces** the destination folder.
+## 🧩 Use it on your AI platform
+
+```bash
+python3 install.py --platform claude       # Claude Code
+python3 install.py --platform codex        # Codex
+python3 install.py --platform antigravity  # Antigravity
+python3 install.py --platform cursor       # Cursor
+python3 install.py --zip                   # keyarc.zip to upload to claude.ai
+```
+
+Other agents: point them at `skill/SKILL.md`.
+
+> `--platform` **replaces** the existing `keyarc` folder.
 
 Then ask your agent: *“Make me a 20-second ad for my app.”*
 
@@ -73,6 +84,10 @@ reference-packs/  optional third-party references (~650 MB), not installed by de
 
 Sound design is handled by the sibling skill [Resolui](https://github.com/Aymendjmax/Resol-ui-motion-sound-skill).
 
-## Third-party material and license
+## 🤝 Contributing
 
-`reference-packs/` holds third-party references; they are not part of the Keyarc skill and grant no right to copy or reuse them. This repository has no license file yet.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## 📄 License
+
+[MIT](LICENSE) for Keyarc's own code and docs. `reference-packs/` holds third-party references that are **not** covered and grant no right to copy or reuse them. The Keyarc name and logo are not covered either. Google Sans is under SIL OFL.

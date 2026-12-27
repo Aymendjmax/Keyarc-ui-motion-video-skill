@@ -1,0 +1,17 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            skill
+            reference-packs/library/02-motion-in-code/a-motion-explainer-on-an-ivory-card
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pillow requests
+      - run: node skill/tests/text-motion.test.js
+      - run: node skill/tests/validate-plan.test.js
+      - run: python skill/tests/library.test.py

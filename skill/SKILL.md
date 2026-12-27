@@ -1,5 +1,5 @@
 ---
-name: ui-motion-video
+name: keyarc
 description: Direct and build motion-design videos with code, or edit a user's existing footage with motion graphics. Use for ads, shorts, reels, promos, explainers, kinetic text, UI-motion, or "edit my video", whether the user brings a video, only an idea, or helping material such as a voiceover, script, images or brand kit.
 ---
 # Keyarc · UI Motion Video

@@ -7,11 +7,12 @@
 
 ## Install
 ```bash
-python3 install.py --destination <your-skills-folder>/ui-motion-video
+python3 install.py --platform claude   # or codex, antigravity, cursor
+python3 install.py --zip               # for claude.ai
 ```
-Common folders: Claude Code `~/.claude/skills`, Codex `~/.agents/skills`, Cursor `~/.cursor/skills`. For other agents, point them at `skill/SKILL.md`.
+For another folder use `--destination`. For other agents, point them at `skill/SKILL.md`.
 
-The installer copies `skill/` only and **deletes the destination first**.
+The installer copies `skill/` only and **replaces the target folder**.
 
 ## First video
 Tell the agent what you have:
