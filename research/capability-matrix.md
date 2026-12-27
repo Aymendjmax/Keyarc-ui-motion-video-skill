@@ -18,7 +18,7 @@
 | UI product screens | Remocn + React Bits + Magic UI | real product surface، state-driven UI، no invented dashboard | `library/ui-scenes.md` | P1 | metadata/reference |
 | transitions | Remocn + GSAP + Opus | semantic transition selection، handoff property، overlap budget | `craft/transitions.md` | P0 | existing primitives review |
 | fonts/layout | Remocn lessons | font preloading، viewport units، safe areas، no layout animation for type | `validators/text-layout.md` | P0 | QA rules |
-| deterministic rendering | Remotion official + collections | frame function، no wall-clock CSS, no Math.random, exact stills | `ARCHITECTURE.md` + QA | P0 | current renderer stays |
+| deterministic rendering | Remotion official + collections | frame function، no wall-clock CSS, no Math.random, exact stills | `docs/project/architecture.md` + QA | P0 | current renderer stays |
 | client workflow | Remocn video-director/reviewer | storyboard approval، implementation after direction approval، feedback stages | `flow/0-client-protocol.md` | P0 | current file update later |
 
 ## ترتيب الاعتماد

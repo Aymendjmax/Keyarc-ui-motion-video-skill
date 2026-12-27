@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27
+
+- Keyarc identity and brand kit.
+- Reorganized documentation under `docs/`, new README (English and Arabic).
+
 ## Decision-system foundation
 
 Added a client collaboration protocol with approval gates, plain-language review vocabulary, and revision routing.

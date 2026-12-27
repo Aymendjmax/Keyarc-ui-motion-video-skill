@@ -1,76 +1,78 @@
-# UI Motion Video Skill
+<div align="center">
 
-An agent skill that works like a motion editor: it studies footage or an idea, agrees on every scene with the client using annotated stills, then builds the video in deterministic code, scene by scene.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand-kit/logo/lockup/svg/keyarc-lockup-dark.svg">
+  <img alt="Keyarc" src="brand-kit/logo/lockup/svg/keyarc-lockup-light.svg" width="420">
+</picture>
 
-## Architecture
+### Motion videos built in code, scene by scene, with your approval — as an AI skill.
 
-The repository is deliberately split into a small runtime skill and private, optional reference packs:
+**English** · [العربية](docs/i18n/ar/README.md)
+
+</div>
+
+---
+
+**Keyarc** teaches an AI to work like a motion editor: it studies your footage or idea, learns your identity, agrees on every scene using annotated stills, then builds the video in deterministic code.
+
+- 🎬 **Three starting points**: a video to edit, only an idea, or material (voiceover, script, images).
+- 🧭 **Approval gates**: nothing expensive is built before you approve it.
+- 🧱 **Deterministic**: the video is a function `render(frame)`, so any frame can be inspected and exports as shown.
+- 🌍 **Arabic/RTL** and multiple formats.
+- 🔍 **Automatic QA** before delivery.
+
+## 🧭 How it works
+
+```mermaid
+flowchart LR
+  A[Study] --> B[Understand] --> C[Storyboard] --> D[Build] --> E[Deliver]
+  D -- revise --> C
+```
+
+Details: [Workflow](docs/guides/workflow.md)
+
+## 🚀 Quick start
+
+Requires `ffmpeg` and Python 3.
+
+```bash
+git clone --filter=blob:none --sparse https://github.com/Aymendjmax/ui-motion-skill
+cd ui-motion-skill && git sparse-checkout set skill docs brand-kit
+pip install pillow requests playwright && playwright install chromium
+python3 install.py --destination ~/.claude/skills/ui-motion-video
+```
+
+> The installer **replaces** the destination folder.
+
+Then ask your agent: *“Make me a 20-second ad for my app.”*
+
+→ [Getting started](docs/start/getting-started.md)
+
+## 📚 Documentation
+
+| Page | What is inside |
+|---|---|
+| [Getting started](docs/start/getting-started.md) | Install and first video |
+| [Workflow](docs/guides/workflow.md) | Stages, gates, quick path |
+| [Tools](docs/guides/tools.md) | Scripts and web pages |
+| [Architecture](docs/project/architecture.md) | Why it is built this way |
+| [Brand](docs/project/brand.md) | Keyarc identity |
+
+## 🗂️ Repository
 
 ```text
-skill/                  Core skill: rules, renderer, validators, scripts, and metadata index
-reference-packs/        Private heavy references; never required for Core installation
-research/               Maintainer research; not installed at runtime
+skill/            the skill itself (entry point: skill/SKILL.md)
+docs/             documentation
+brand-kit/        logo, colors, guide
+examples/         text motion preset demo
+research/         maintainer notes, not installed
+reference-packs/  optional third-party references (~650 MB), not installed by default
 ```
 
-The Core contains only the decision system and the lightweight catalog. It does not include the 650+ MB reference payload. The library loader searches metadata first, reads a guide directly when possible, and fetches one exact guide or asset only after an explicit catalog match and reason.
+## 🔊 Sound
 
-## Requirements
+Sound design is handled by the sibling skill [Resolui](https://github.com/Aymendjmax/Resol-ui-motion-sound-skill).
 
-ffmpeg, Python 3 (`pip install pillow requests playwright && playwright install chromium`). A Groq API key is optional for word timing. Sound design uses [Resolui motion-sound](https://github.com/Aymendjmax/Resol-ui-motion-sound-skill).
+## Third-party material and license
 
-## Install modes
-
-### Core-only (default)
-
-Copy only `skill/` into the agent's skills folder as `ui-motion-video`. This is the recommended installation and is small.
-
-```bash
-python3 install.py --destination ~/.local/share/skills/ui-motion-video
-```
-
-### Core + selected pack
-
-Keep the Core installation and place only a needed pack in a private location. The loader can use it through `UI_MOTION_LIBRARY_ROOT` or a private HTTP source.
-
-```bash
-python3 install.py \
-  --destination ~/.local/share/skills/ui-motion-video \
-  --pack motion-in-code \
-  --pack text-and-captions \
-  --pack-destination ~/.local/share/ui-motion/reference-packs
-```
-
-### Remote/private catalog source
-
-Set `UI_MOTION_LIBRARY_URL` for an approved private HTTP source, or `UI_MOTION_LIBRARY_ROOT` for a local/private pack directory. No source is downloaded automatically.
-
-```bash
-export UI_MOTION_LIBRARY_ROOT=/private/path/to/reference-packs/library
-python3 skill/scripts/library.py search "voiceover scene typography" --role type
-python3 skill/scripts/library.py inspect library/a-motion-explainer-on-an-ivory-card --mode excerpt
-python3 skill/scripts/library.py fetch \
-  library/a-motion-explainer-on-an-ivory-card \
-  --files guide \
-  --reason "Need a deterministic voiceover explainer with a single subject per beat"
-```
-
-## Core tree
-
-```text
-skill/
-  SKILL.md      router and rules
-  flow/         intake → client → storyboard → build → delivery
-  mindset/      how an editor thinks
-  craft/        motion, transitions, scenes, text, and quality
-  engine/       deterministic scene engine and template
-  scripts/      render helpers, QA, and lazy library access
-  web/          transcription page, option picker, scene player
-  templates/    project documents
-  primitives/   small helper functions
-  validators/   inspectable contracts
-  library/      metadata index, source policy, and loader contract
-```
-
-## Privacy and source policy
-
-The packs contain private third-party references. Do not publish them or copy code from them without a file-level license decision. The loader records source, license, SHA-256, fetch reason, and cache provenance. It refuses unmatched IDs, unsafe paths, bulk download, and asset access without an exact filename.
+`reference-packs/` holds third-party references; they are not part of the Keyarc skill and grant no right to copy or reuse them. This repository has no license file yet.
