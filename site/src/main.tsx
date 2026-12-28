@@ -1,5 +1,7 @@
-import { createRoot } from 'react-dom/client'
+import { hydrateRoot, createRoot } from 'react-dom/client'
 import { App } from './App'
 import './styles.css'
 
-createRoot(document.getElementById('root')!).render(<App />)
+const root = document.getElementById('root')!
+if (root.firstElementChild) hydrateRoot(root, <App />)
+else createRoot(root).render(<App />)

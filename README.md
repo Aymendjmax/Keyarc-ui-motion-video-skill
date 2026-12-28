@@ -43,6 +43,14 @@ pip install -r requirements.txt && playwright install chromium
 
 ## 🧩 Use it on your AI platform
 
+One command (`claude`, `codex`, `antigravity`, `cursor` or `zip`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Aymendjmax/Keyarc-ui-motion-video-skill/main/install.sh | bash -s -- claude
+```
+
+Or from a clone:
+
 ```bash
 python3 install.py --platform claude       # Claude Code
 python3 install.py --platform codex        # Codex

@@ -1,90 +1,119 @@
 import { useEffect, useState } from 'react'
-import { GlassButton } from './components/liquid-glass/glass-button'
-import { GlassCard } from './components/liquid-glass/glass-card'
+import { ArrowDown, Check, Copy, Menu, Star } from 'lucide-react'
 import { GlassTabs } from './components/liquid-glass/glass-tabs'
-import { RangeSlider } from './components/liquid-glass/controls/RangeSlider'
+import { Scene } from './Scene'
 import { VB, PATH } from './mark'
-import { T } from './text'
+import { GITHUB, PLATFORMS, REPO, T, command, type Lang, type PlatformId } from './data'
 
-const REPO = 'https://github.com/Aymendjmax/Keyarc-ui-motion-video-skill'
-const CLONE = `git clone --filter=blob:none --sparse ${REPO}\ncd Keyarc-ui-motion-video-skill && git sparse-checkout set skill\npython3 install.py `
-const FLAGS = { claude: '--platform claude', codex: '--platform codex', antigravity: '--platform antigravity', cursor: '--platform cursor', web: '--zip' }
-type Platform = keyof typeof FLAGS
-const NAMES: Record<Platform, string> = { claude: 'Claude Code', codex: 'Codex', antigravity: 'Antigravity', cursor: 'Cursor', web: 'claude.ai' }
+const Icon = ({ svg }: { svg: string }) => <span className="ico" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
+const Logo = () => (
+  <a className="logo" href="#top" dir="ltr">
+    <svg width="30" height="26" viewBox={VB} fill="currentColor" aria-hidden="true"><path d={PATH} /></svg>Keyarc
+  </a>
+)
 
-/** The video is a function of the frame: the ball travels the arc between two keyframes. */
-function Scene({ frame }: { frame: number }) {
-  const t = frame / 90
-  const e = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2
-  const at = (v: number) => { const u = 1 - v; return [u * u * 110 + 2 * u * v * 150 + v * v * 660, u * u * 260 + 2 * u * v * 30 + v * v * 110] }
-  const [x, y] = at(e)
-  const r = 10 + 16 * Math.max(0, 1 - e * 1.25)
+function Command({ id, s }: { id: PlatformId; s: (typeof T)[Lang] }) {
+  const [done, setDone] = useState('')
+  const text = command(id)
   return (
-    <svg viewBox="0 0 800 340" role="img" aria-label="Keyframe motion along an arc" className="block w-full">
-      <defs><filter id="goo"><feGaussianBlur stdDeviation="14" /><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 26 -12" /></filter></defs>
-      <path d="M110 260Q150 30 660 110" fill="none" stroke="#EEF3E6" strokeOpacity=".3" strokeDasharray="3 10" />
-      <g filter="url(#goo)" fill="#C8F400">
-        <circle cx="110" cy="260" r="46" />
-        {Array.from({ length: 14 }, (_, i) => { const [cx, cy] = at((e * (i + 1)) / 15); return <circle key={i} cx={cx} cy={cy} r={r} /> })}
-        <circle cx={x} cy={y} r={42 + 30 * e} />
-      </g>
-      <circle cx="660" cy="110" r="78" fill="none" stroke="#C8F400" strokeDasharray="6 8" />
-    </svg>
+    <div className="cmd" dir="ltr">
+      <code>{text}</code>
+      <button type="button" aria-label={s.copy} onClick={() => navigator.clipboard.writeText(text).then(() => setDone(text), () => {})}>
+        {done === text ? <Check size={18} /> : <Copy size={18} />}<span>{done === text ? s.copied : s.copy}</span>
+      </button>
+    </div>
   )
 }
 
 export function App() {
-  const [lang, setLang] = useState<'ar' | 'en'>('ar')
-  const [frame, setFrame] = useState(54)
-  const [platform, setPlatform] = useState<Platform>('claude')
-  const [copied, setCopied] = useState(false)
+  const [lang, setLang] = useState<Lang>('ar')
+  const [frame, setFrame] = useState(62)
+  const [platform, setPlatform] = useState<PlatformId>('claude')
+  const [stage, setStage] = useState(0)
+  const [stars, setStars] = useState<number | null>(null)
   const s = T[lang]
-  const command = CLONE + FLAGS[platform]
 
   useEffect(() => {
     document.documentElement.lang = lang
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
+    document.documentElement.dir = T[lang].dir
   }, [lang])
+  useEffect(() => {
+    fetch(REPO.replace('github.com', 'api.github.com/repos'))
+      .then((r) => r.json()).then((j) => typeof j.stargazers_count === 'number' && setStars(j.stargazers_count)).catch(() => {})
+  }, [])
+
+  const links = <><a href="#how">{s.how}</a><a href="#install">{s.install}</a><a href={`${REPO}/tree/main/docs`}>{s.docs}</a></>
+  const [title, text, file] = s.stages[stage]
 
   return (
-    <>
+    <div id="top">
       <header>
-        <GlassCard className="flex items-center gap-2 !rounded-full py-2 ps-5 pe-2">
-          <b dir="ltr" className="me-auto flex items-center gap-2 text-xl text-[#C8F400]">
-            <svg width="30" height="26" viewBox={VB} fill="currentColor" aria-hidden="true"><path d={PATH} /></svg>Keyarc
-          </b>
-          <GlassButton onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'English' : 'العربية'}</GlassButton>
-          <GlassButton asChild material="tinted" className="bg-[#C8F400] font-bold text-[#0B2420]"><a href="#install">{s.get}</a></GlassButton>
-        </GlassCard>
+        <nav className="bar">
+          <Logo />
+          <div className="links">{links}</div>
+          <a className="pill stars" href={REPO} aria-label="GitHub stars" dir="ltr"><Icon svg={GITHUB} /><Star size={15} />{stars ?? ''}</a>
+          <button className="pill" type="button" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{s.other}</button>
+          <a className="pill pri" href="#install">{s.get}</a>
+          <details className="burger" onClick={(e) => (e.target as HTMLElement).closest('a') && e.currentTarget.removeAttribute('open')}>
+            <summary className="pill" aria-label={s.menu}><Menu size={20} /></summary>
+            <div>{links}</div>
+          </details>
+        </nav>
       </header>
+
       <main>
-        <h1>{s.h1}</h1>
-        <p>{s.sub}</p>
-        <GlassCard live className="p-5">
-          <div dir="ltr">
+        <section className="hero">
+          <div>
+            <h1>{s.h1}</h1>
+            <p>{s.sub}</p>
+            <div className="row">
+              <a className="btn pri" href="#install">{s.get}<ArrowDown size={18} /></a>
+              <a className="btn" href={REPO}><Icon svg={GITHUB} />{s.source}</a>
+            </div>
+          </div>
+          <figure>
             <Scene frame={frame} />
-            <RangeSlider label={`render(${frame})`} showValue={false} min={0} max={90} value={frame} onChange={setFrame} color="#C8F400" theme="dark" size="lg" />
+            <figcaption dir="ltr"><input type="range" min="0" max="90" value={frame} aria-label={s.drag} onChange={(e) => setFrame(+e.target.value)} /><code>render({frame})</code></figcaption>
+            <small>{s.drag}</small>
+          </figure>
+        </section>
+
+        <div className="strip">
+          <span>{s.works}</span>
+          {PLATFORMS.map((p) => (
+            <a key={p.id} href="#install" onClick={() => setPlatform(p.id)} dir="ltr"><Icon svg={p.icon} />{p.name}</a>
+          ))}
+        </div>
+
+        <section id="install">
+          <h2>{s.installHead}</h2>
+          <div className="tabs" dir="ltr">
+            <GlassTabs aria-label={s.install} size="lg" value={platform} onValueChange={setPlatform}
+              options={PLATFORMS.map((p) => ({ value: p.id, label: <span><Icon svg={p.icon} />{p.name}</span> }))} />
           </div>
-        </GlassCard>
-        <p className="mt-4">{s.hint}</p>
-        <h2 id="install">{s.install}</h2>
-        <GlassCard className="p-5">
-          <div dir="ltr" className="overflow-x-auto py-2">
-            <GlassTabs aria-label={s.install} value={platform} onValueChange={(v) => { setPlatform(v); setCopied(false) }}
-              options={(Object.keys(FLAGS) as Platform[]).map((value) => ({ value, label: NAMES[value] }))} />
+          <Command id={platform} s={s} />
+          <small>{platform === 'zip' ? s.zipNote : s.note}</small>
+        </section>
+
+        <section id="how">
+          <h2>{s.howHead}</h2>
+          <div className="track" role="tablist">
+            {s.stages.map(([name], i) => (
+              <button key={name} type="button" role="tab" aria-selected={i === stage} onClick={() => setStage(i)}><i />{name}</button>
+            ))}
           </div>
-          <pre><code>{command}</code></pre>
-          <GlassButton className="mt-3" onClick={() => navigator.clipboard.writeText(command).then(() => setCopied(true), () => {})}>{copied ? s.copied : s.copy}</GlassButton>
-        </GlassCard>
-        <h2>{s.how}</h2>
-        <ol>{s.steps.map(([title, text]) => <li key={title}><b>{title}</b><span>{text}</span></li>)}</ol>
-        <h2>{s.soundTitle}</h2>
-        <GlassCard className="p-5">
-          <p>{s.sound}</p>
-          <GlassButton asChild><a href="https://github.com/Aymendjmax/Resol-ui-motion-sound-skill">Resolui</a></GlassButton>
-        </GlassCard>
+          <div className="stage" role="tabpanel">
+            <div><h3>{title}</h3><p>{text}</p></div>
+            <div className="file" dir="ltr"><small>{s.out}</small><code>{file}</code></div>
+          </div>
+        </section>
       </main>
-      <footer><span>Keyarc, MIT</span><a href={REPO}>GitHub</a></footer>
-    </>
+
+      <footer>
+        <Logo />
+        <p>{s.sound}</p>
+        <div className="row"><a href={REPO}>GitHub</a><a href={`${REPO}/tree/main/docs`}>{s.docs}</a><a href="https://github.com/Aymendjmax/Resol-ui-motion-sound-skill">Resolui</a><span>MIT</span></div>
+      </footer>
+    </div>
   )
 }
