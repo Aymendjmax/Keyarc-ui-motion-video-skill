@@ -1,3 +1,5 @@
+![Keyarc: motion video, scene by scene](cover/cover.jpg)
+
 <div align="center">
 
 <picture>

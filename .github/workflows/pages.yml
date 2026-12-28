@@ -2,7 +2,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'skill/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'skill/**', 'cover/**', '!cover/cover.jpg', 'brand-kit/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 concurrency:
   group: website
@@ -18,10 +18,22 @@ jobs:
           sparse-checkout: |
             site
             skill
+            cover
+            brand-kit
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: npm ci && npm run build
         working-directory: site
+      - name: Render the social cover
+        run: |
+          pip install -q playwright && playwright install --with-deps chromium
+          python3 cover/generate.py && cp cover/cover.jpg site/dist/cover.jpg
+      - name: Keep the rendered cover in main
+        run: |
+          git add cover/cover.jpg
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "cover: render"
+          git pull -q --rebase && git push -q
       - name: Package the skill for claude.ai
         run: cp -r skill keyarc && zip -qr site/dist/keyarc.zip keyarc
       - name: Publish to gh-pages
