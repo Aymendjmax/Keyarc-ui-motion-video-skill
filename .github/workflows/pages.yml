@@ -2,7 +2,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'skill/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 concurrency:
   group: website
@@ -15,11 +15,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: site
+          sparse-checkout: |
+            site
+            skill
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: npm ci && npm run build
         working-directory: site
+      - name: Package the skill for claude.ai
+        run: cp -r skill keyarc && zip -qr site/dist/keyarc.zip keyarc
       - name: Publish to gh-pages
         run: |
           cd site/dist

@@ -43,7 +43,13 @@ pip install -r requirements.txt && playwright install chromium
 
 ## 🧩 Use it on your AI platform
 
-One command (`claude`, `codex`, `antigravity`, `cursor` or `zip`):
+```bash
+npx skills add Aymendjmax/Keyarc-ui-motion-video-skill -g -a claude-code   # or codex, cursor, antigravity
+```
+
+Without Node.js:
+
+A shell script (`claude`, `codex`, `antigravity`, `cursor` or `zip`):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Aymendjmax/Keyarc-ui-motion-video-skill/main/install.sh | bash -s -- claude

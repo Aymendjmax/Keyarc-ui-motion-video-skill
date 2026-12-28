@@ -7,45 +7,37 @@ import github from '@lobehub/icons-static-svg/icons/github.svg?raw'
 
 export const GITHUB = github
 export const REPO = 'https://github.com/Aymendjmax/Keyarc-ui-motion-video-skill'
-const RAW = 'https://raw.githubusercontent.com/Aymendjmax/Keyarc-ui-motion-video-skill/main/install.sh'
+export const SLUG = 'Aymendjmax/Keyarc-ui-motion-video-skill'
 export const PLATFORMS = [
-  { id: 'claude', name: 'Claude Code', icon: claude },
+  { id: 'claude-code', name: 'Claude Code', icon: claude },
   { id: 'codex', name: 'Codex', icon: codex },
   { id: 'antigravity', name: 'Antigravity', icon: antigravity },
   { id: 'cursor', name: 'Cursor', icon: cursor },
-  { id: 'zip', name: 'claude.ai', icon: web },
+  { id: 'web', name: 'claude.ai', icon: web },
 ] as const
 export type PlatformId = (typeof PLATFORMS)[number]['id']
-export const command = (id: PlatformId) => `curl -fsSL ${RAW} | bash -s -- ${id}`
+export const command = (id: PlatformId) => `npx skills add ${SLUG} -g` + (id === 'web' ? '' : ` -a ${id}`)
 
 export const T = {
   ar: {
-    dir: 'rtl', other: 'English', how: 'كيف تشتغل', install: 'التثبيت', docs: 'التوثيق', menu: 'القائمة',
-    h1: 'فيديو موشن يبدو من يد مونتير', sub: 'سكيل يجعل وكيلك يفهم هويتك، ويتفق معك على كل مشهد، ثم يبنيه بالكود إطارًا بإطار.',
-    get: 'ثبّتها', source: 'المصدر', works: 'تعمل مع', copy: 'انسخ', copied: 'نُسخ', drag: 'اسحب لتتنقل بين الإطارات',
-    installHead: 'أمر واحد على منصتك', zipNote: 'ينشئ keyarc.zip في مجلدك، ارفعه إلى claude.ai.', note: 'يحتاج git و python3 (على Windows استعمل Git Bash). يستبدل مجلد keyarc القديم.',
-    howHead: 'خمس محطات، وأنت صاحب القرار', out: 'ما تستلمه', sound: 'الصوت من السكيل الشقيق Resolui، مولَّد ومزامن مع الإطارات.',
-    stages: [
-      ['الدراسة', 'يقرأ الفيديو أو الفكرة أو التعليق الصوتي قبل أي تصميم.', 'understanding.md'],
-      ['الفهم', 'يسأل عن الجمهور والهدف والهوية والإحساس.', 'brief.md'],
-      ['المشاهد', 'يرسم كل مشهد كاملًا بأسهم وشرح، ولا يتحرك شيء قبل موافقتك.', 'storyboard.md'],
-      ['البناء', 'مشهدًا بمشهد، وتعدّل على كل واحد.', 'video.html'],
-      ['التسليم', 'يفحص الجودة ثم يسلّم الفيديو ومصدره.', 'final.mp4'],
-    ],
+    dir: 'rtl', other: 'EN', home: 'الرئيسية', install: 'التثبيت', how: 'الطريقة', faq: 'أسئلة', docs: 'التوثيق',
+    badge: ['سكيل مفتوح المصدر', 'رخصة MIT'], h1: 'فيديو موشن يبدو من يد مونتير', sub: 'وكيلك يفهم هويتك، ويعرض عليك كل مشهد قبل تحريكه، ثم يبني الفيديو بالكود.',
+    copy: 'انسخ الأمر', copied: 'نُسخ الأمر، الصقه في الطرفية', zip: 'حمّل keyarc.zip', zipNote: 'ثم ارفعه في إعدادات Skills داخل claude.ai.', need: 'يحتاج Node.js. والتشغيل يحتاج ffmpeg و Python.',
+    demo: 'اسحب وشاهد كل إطار', play: 'تشغيل', pause: 'إيقاف',
+    whyHead: 'لماذا يبدو فيديو الذكاء الاصطناعي رخيصًا؟', why: [['يبدأ بالتحريك فورًا', 'Keyarc يدرس المادة أولًا ويتفق معك على الرسالة.'], ['لا ترى شيئًا قبل النهاية', 'ترى صورة مشروحة لكل مشهد وتعدّلها.'], ['هوية عامة مكررة', 'يأخذ ألوانك وخطك وشعارك.'], ['أخطاء تظهر بعد التصدير', 'كل إطار يُفحص قبل التسليم.']],
+    howHead: 'خمس محطات، وأنت صاحب القرار', stages: [['الدراسة', 'يقرأ الفيديو أو الفكرة أو التعليق الصوتي.', 'understanding.md'], ['الفهم', 'يسأل عن الجمهور والهدف والإحساس.', 'brief.md'], ['المشاهد', 'يرسم كل مشهد بأسهم وشرح وينتظر موافقتك.', 'storyboard.md'], ['البناء', 'مشهدًا بمشهد مع تعديلاتك.', 'video.html'], ['التسليم', 'يفحص الجودة ويسلّم الفيديو ومصدره.', 'final.mp4']],
+    faqHead: 'قبل أن تثبّت', faqs: [['هل أحتاج خبرة مونتاج؟', 'لا. تصف ما تريد وتوافق على المشاهد.'], ['هل يعمل مع العربية؟', 'نعم، يدعم العربية والكتابة من اليمين.'], ['هل يعدّل فيديو عندي؟', 'نعم، يضيف موشن فوق تصويرك مع مناطق محمية.'], ['والصوت؟', 'من السكيل الشقيق Resolui.']],
+    cta: 'جرّبه على أول فيديو لك',
   },
   en: {
-    dir: 'ltr', other: 'العربية', how: 'How it works', install: 'Install', docs: 'Docs', menu: 'Menu',
-    h1: 'Motion video that looks hand-edited', sub: 'A skill that makes your agent learn your identity, agree on every scene with you, then build it in code, frame by frame.',
-    get: 'Install', source: 'Source', works: 'Works with', copy: 'Copy', copied: 'Copied', drag: 'Drag to scrub the frames',
-    installHead: 'One command on your platform', zipNote: 'Writes keyarc.zip to your folder; upload it to claude.ai.', note: 'Needs git and python3 (use Git Bash on Windows). Replaces an existing keyarc folder.',
-    howHead: 'Five stops, and you decide', out: 'You get', sound: 'Sound comes from the sibling skill Resolui, synthesized and synced to the frames.',
-    stages: [
-      ['Study', 'Reads your video, idea or voiceover before designing anything.', 'understanding.md'],
-      ['Understand', 'Asks about audience, goal, identity and feeling.', 'brief.md'],
-      ['Scenes', 'Draws each full scene with arrows and notes. Nothing moves before you approve.', 'storyboard.md'],
-      ['Build', 'One scene at a time, with your changes.', 'video.html'],
-      ['Deliver', 'Runs quality checks, then hands over the video and source.', 'final.mp4'],
-    ],
+    dir: 'ltr', other: 'ع', home: 'Home', install: 'Install', how: 'Method', faq: 'FAQ', docs: 'Docs',
+    badge: ['Open source skill', 'MIT license'], h1: 'Motion video that looks hand-edited', sub: 'Your agent learns your identity, shows you every scene before it moves, then builds the video in code.',
+    copy: 'Copy command', copied: 'Copied. Paste it in your terminal', zip: 'Download keyarc.zip', zipNote: 'Then upload it in the Skills settings of claude.ai.', need: 'Needs Node.js. Running it needs ffmpeg and Python.',
+    demo: 'Drag to inspect any frame', play: 'Play', pause: 'Pause',
+    whyHead: 'Why does AI video look cheap?', why: [['It animates immediately', 'Keyarc studies first and agrees on the message.'], ['You see nothing until the end', 'You get an annotated still of every scene to edit.'], ['Generic identity', 'It uses your colors, font and logo.'], ['Errors surface after export', 'Every frame is checked before delivery.']],
+    howHead: 'Five stops, and you decide', stages: [['Study', 'Reads your video, idea or voiceover.', 'understanding.md'], ['Understand', 'Asks about audience, goal and feeling.', 'brief.md'], ['Scenes', 'Draws each scene with arrows and waits for approval.', 'storyboard.md'], ['Build', 'One scene at a time, with your changes.', 'video.html'], ['Deliver', 'Checks quality, hands over video and source.', 'final.mp4']],
+    faqHead: 'Before you install', faqs: [['Do I need editing skills?', 'No. Describe what you want and approve the scenes.'], ['Does it handle Arabic?', 'Yes, including right-to-left text.'], ['Can it edit my own video?', 'Yes, with graphics over your footage and protected zones.'], ['What about sound?', 'Use the sibling skill, Resolui.']],
+    cta: 'Try it on your first video',
   },
 }
 export type Lang = keyof typeof T
