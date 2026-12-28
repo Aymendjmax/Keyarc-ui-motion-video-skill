@@ -1,175 +1,208 @@
-import { useEffect, useRef, useState } from 'react'
-import { Clapperboard, CircleHelp, Copy, Download, Eye, Fingerprint, Home, Pause, Play, Route, ShieldCheck, TerminalSquare, Timer } from 'lucide-react'
-import { GlassAccordion, GlassAccordionContent, GlassAccordionItem, GlassAccordionTrigger } from './components/liquid-glass/glass-accordion'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Check, Copy, DownloadSimple, List, Moon, Plus, SpeakerHigh, SpeakerSlash, Sun, X } from '@phosphor-icons/react'
 import { GlassButton } from './components/liquid-glass/glass-button'
-import { GlassCard } from './components/liquid-glass/glass-card'
-import { GlassCarousel, GlassCarouselControls, GlassCarouselIndicators, GlassCarouselItem, GlassCarouselNext, GlassCarouselPrevious, GlassCarouselSlides } from './components/liquid-glass/glass-carousel'
-import { GlassCounter } from './components/liquid-glass/glass-counter'
-import { GlassTabBar } from './components/liquid-glass/glass-tab-bar'
-import { GlassToaster, toast } from './components/liquid-glass/glass-toast'
-import { RangeSlider } from './components/liquid-glass/controls/RangeSlider'
-import { Scene } from './Scene'
 import { VB, PATH } from './mark'
 import { GITHUB, PLATFORMS, REPO, SLUG, T, command, type Lang, type PlatformId } from './data'
 
+type S = (typeof T)[Lang]
+const NAV = ['film', 'how', 'install', 'faq'] as const
 const Icon = ({ svg }: { svg: string }) => <span className="ico" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
-const Logo = () => <a className="logo" href="#home" dir="ltr"><svg width="30" height="26" viewBox={VB} fill="currentColor" aria-hidden="true"><path d={PATH} /></svg>Keyarc</a>
-const SECTIONS = ['home', 'install', 'how', 'faq'] as const
-type Section = (typeof SECTIONS)[number]
-const go = (id: string) => document.getElementById(id)?.scrollIntoView()
+const Logo = () => <a className="logo title-2" href="#top" dir="ltr"><svg width="28" height="24" viewBox={VB} fill="currentColor" aria-hidden="true"><path d={PATH} /></svg>Keyarc</a>
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function Install({ s }: { s: (typeof T)[Lang] }) {
-  const [platform, setPlatform] = useState<PlatformId>('claude-code')
-  const text = command(platform)
-  const copy = () => navigator.clipboard.writeText(text).then(() => toast.success(s.copied), () => {})
+/** Muted loop that plays only while on screen. */
+function Clip({ name }: { name: string }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    if (still()) return
+    const v = ref.current!
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.4 })
+    io.observe(v)
+    return () => io.disconnect()
+  }, [])
+  return <video ref={ref} className="media" src={`./media/${name}.mp4`} poster={`./media/${name}.jpg`} muted loop playsInline preload="none" aria-hidden="true" />
+}
+
+function Film({ s }: { s: S }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const [sound, setSound] = useState(false)
+  useEffect(() => {
+    const v = ref.current!
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) v.pause()
+      else if (!still()) v.play().catch(() => {})
+    }, { threshold: 0.25 })
+    io.observe(v)
+    return () => io.disconnect()
+  }, [])
+  const toggle = () => {
+    const v = ref.current!
+    v.muted = sound
+    if (!sound) v.currentTime = 0
+    v.play().catch(() => {})
+    setSound(!sound)
+  }
   return (
-    <GlassCard className="install">
-      <div className="chips" role="radiogroup" aria-label={s.install} dir="ltr">
-        {PLATFORMS.map((p) => (
-          <button key={p.id} type="button" role="radio" aria-checked={p.id === platform} onClick={() => setPlatform(p.id)}>
-            <Icon svg={p.icon} />{p.name}
-          </button>
-        ))}
-      </div>
-      {platform === 'web' ? (
-        <>
-          <GlassButton asChild size="lg" material="tinted" className="main"><a href="./keyarc.zip" download><Download size={18} />{s.zip}</a></GlassButton>
-          <small>{s.zipNote}</small>
-        </>
-      ) : (
-        <>
-          <code dir="ltr">{text}</code>
-          <GlassButton size="lg" material="tinted" className="main" icon={<Copy size={18} />} iconPosition="start" onClick={copy}>{s.copy}</GlassButton>
-          <small>{s.need}</small>
-        </>
-      )}
-    </GlassCard>
+    <figure id="film" className="film">
+      <video ref={ref} className="media" src="./media/film.mp4" poster="./media/poster.jpg" muted loop playsInline preload="none" controls={sound} />
+      <figcaption>
+        <span className="caption-2">{s.caption}</span>
+        <GlassButton size="sm" onClick={toggle} icon={sound ? <SpeakerSlash size={18} /> : <SpeakerHigh size={18} />} iconPosition="start">{sound ? s.soundOff : s.soundOn}</GlassButton>
+      </figcaption>
+    </figure>
   )
 }
 
-function Demo({ s }: { s: (typeof T)[Lang] }) {
-  const [frame, setFrame] = useState(62)
-  const [playing, setPlaying] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
-  useEffect(() => {
-    setPlaying(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting))
-    io.observe(box.current!)
-    return () => io.disconnect()
-  }, [])
-  useEffect(() => {
-    if (!playing || !visible) return
-    const id = setInterval(() => setFrame((f) => (f >= 120 ? 0 : f + 1)), 33)
-    return () => clearInterval(id)
-  }, [playing, visible])
-  const shown = Math.min(frame, 90)
+function Command({ s, platform }: { s: S; platform: PlatformId }) {
+  const [copied, setCopied] = useState('')
+  const [failed, setFailed] = useState(false)
+  if (platform === 'web') {
+    return <div className="cmd-box"><a className="download button-md" href="./keyarc.zip" download><DownloadSimple size={20} />{s.webCmd}</a><small className="caption-2">{s.webNote}</small></div>
+  }
+  const text = command(platform)
+  const done = copied === text
+  const copy = () => navigator.clipboard.writeText(text).then(() => { setCopied(text); setFailed(false) }, () => setFailed(true))
   return (
-    <div ref={box} className="demo" dir="ltr">
-      <Scene frame={shown} />
-      <div className="controls">
-        <GlassButton size="sm" aria-label={playing ? s.pause : s.play} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={18} /> : <Play size={18} />}</GlassButton>
-        <RangeSlider label={`render(${shown})`} showValue={false} min={0} max={90} value={shown} onChange={(v) => { setPlaying(false); setFrame(v) }} color="#C8F400" theme="dark" />
+    <div className="cmd-box">
+      <div className="cmd" dir="ltr">
+        <code>{text}</code>
+        <GlassButton size="sm" onClick={copy} aria-label={s.copy}>{done ? <Check size={20} /> : <Copy size={20} />}</GlassButton>
       </div>
-      <small>{s.demo}</small>
+      <small className="caption-2" role="status">{done ? s.copied : failed ? <span>Ctrl + C</span> : s.free}</small>
     </div>
   )
 }
 
 export function App() {
   const [lang, setLang] = useState<Lang>('ar')
-  const [stars, setStars] = useState(0)
-  const [section, setSection] = useState<Section>('home')
+  const [light, setLight] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [platform, setPlatform] = useState<PlatformId>('claude-code')
+  const [stars, setStars] = useState<number | null>(null)
+  const [current, setCurrent] = useState('')
   const s = T[lang]
+
+  useEffect(() => {
+    setLight(document.documentElement.dataset.theme === 'light')
+    fetch(`https://api.github.com/repos/${SLUG}`).then((r) => r.json()).then((j) => typeof j.stargazers_count === 'number' && setStars(j.stargazers_count)).catch(() => {})
+    const spy = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setCurrent(e.target.id)), { rootMargin: '-40% 0px -55% 0px' })
+    NAV.forEach((id) => spy.observe(document.getElementById(id)!))
+    return () => spy.disconnect()
+  }, [])
+
+  // Reveals and the word by word tagline. Without JavaScript everything is simply visible.
+  useEffect(() => {
+    if (still()) return
+    const once = (selector: string, rootMargin: string) => {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('wait'); io.unobserve(e.target) } }), { rootMargin })
+      document.querySelectorAll(selector).forEach((el) => { if (el.getBoundingClientRect().top > innerHeight * 0.75) { el.classList.add('wait'); io.observe(el) } })
+      return io
+    }
+    const a = once('.reveal', '0px 0px -10% 0px')
+    const b = once('.word', '0px 0px -30% 0px')
+    return () => { a.disconnect(); b.disconnect() }
+  }, [lang])
 
   useEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dir = T[lang].dir
   }, [lang])
   useEffect(() => {
-    fetch(`https://api.github.com/repos/${SLUG}`).then((r) => r.json()).then((j) => setStars(j.stargazers_count ?? 0)).catch(() => {})
-    const spy = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setSection(scrollY < 200 ? 'home' : (e.target.id as Section))), { rootMargin: '-45% 0px -50% 0px' })
-    SECTIONS.forEach((id) => spy.observe(document.getElementById(id)!))
-    // Reveal on scroll. The class is added here, so the page is fully visible without JavaScript.
-    const show = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), show.unobserve(e.target))), { rootMargin: '0px 0px -8% 0px' })
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-      document.querySelectorAll('.reveal').forEach((el) => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('wait'); show.observe(el) } })
-    return () => { spy.disconnect(); show.disconnect() }
-  }, [])
+    document.body.style.overflow = open ? 'hidden' : ''
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    addEventListener('keydown', esc)
+    return () => removeEventListener('keydown', esc)
+  }, [open])
 
-  const links = { home: s.home, install: s.install, how: s.how, faq: s.faq }
-  const icons = { home: <Home />, install: <TerminalSquare />, how: <Route />, faq: <CircleHelp /> }
-  const whyIcons = [Timer, Eye, Fingerprint, ShieldCheck]
+  const flip = () => {
+    const theme = light ? 'dark' : 'light'
+    document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('theme', theme) } catch { /* private mode */ }
+    setLight(!light)
+  }
+  const links = NAV.map((id, i) => (
+    <a key={id} href={`#${id}`} className="title-4" aria-current={current === id} style={{ '--i': i } as CSSProperties} onClick={() => setOpen(false)}>{s.nav[id]}</a>
+  ))
 
   return (
-    <div>
+    <div id="top">
+      <a className="skip button-sm" href="#main">{s.skip}</a>
       <header>
         <nav className="bar">
           <Logo />
-          <div className="links">{SECTIONS.slice(1).map((id) => <a key={id} href={`#${id}`}>{links[id]}</a>)}<a href={`${REPO}/tree/main/docs`}>{s.docs}</a></div>
-          <GlassButton asChild size="sm"><a href={REPO} aria-label="GitHub" dir="ltr"><Icon svg={GITHUB} />{stars > 0 && <GlassCounter value={stars} />}</a></GlassButton>
-          <GlassButton size="sm" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{s.other}</GlassButton>
+          <div className="links">{links}</div>
+          <a className="tool caption-3" href={REPO} aria-label="GitHub" dir="ltr"><Icon svg={GITHUB} />{stars}</a>
+          <button type="button" className="tool theme" onClick={flip} aria-label={s.theme} aria-pressed={light}><Sun size={20} /><Moon size={20} /></button>
+          <button type="button" className="tool lang button-xs" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{s.other}</button>
+          <button type="button" className="tool burger" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? s.close : s.menu}>{open ? <X size={20} /> : <List size={20} />}</button>
         </nav>
+        <div className={open ? 'sheet open' : 'sheet'}>
+          {links}
+          <button type="button" className="title-4" style={{ '--i': NAV.length } as CSSProperties} onClick={() => { setLang(lang === 'ar' ? 'en' : 'ar'); setOpen(false) }}>{s.other}</button>
+        </div>
       </header>
 
-      <main>
-        <section id="home" className="hero">
-          <span className="eyebrow">{s.badge.join(' · ')}</span>
-          <h1>{s.h1}</h1>
-          <p>{s.sub}</p>
-          <div id="install"><Install s={s} /></div>
+      <main id="main">
+        <section className="hero">
+          <h1>{s.h1[0]}<br />{s.h1[1]}</h1>
+          <p className="lead">{s.sub}</p>
+          <Command s={s} platform="claude-code" />
+          <Film s={s} />
         </section>
 
-        <section className="reveal"><GlassCard className="p-4"><Demo s={s} /></GlassCard></section>
+        <section className="reveal split">
+          <h2>{s.problemHead}</h2>
+          <p className="lead">{s.problem}</p>
+        </section>
 
-        <section className="reveal">
-          <h2>{s.whyHead}</h2>
-          <div className="bento">
-            {s.why.map(([title, text], i) => { const I = whyIcons[i]; return (
-              <GlassCard key={title} className="p-6"><I size={26} color="#C8F400" /><h3>{title}</h3><p>{text}</p></GlassCard>
-            ) })}
-          </div>
+        <section className="tagline">
+          <p>{s.tagline.map((line, l) => <span key={lang + l} className="line">{line.split(' ').map((w, i) => <span key={i} className="word" style={{ '--i': i } as CSSProperties}>{w} </span>)}</span>)}</p>
+        </section>
+
+        <section>
+          <h2 className="reveal">{s.benHead}</h2>
+          {s.benefits.map(([title, text], i) => (
+            <article key={title} className="benefit reveal">
+              <Clip name={`c${i + 1}`} />
+              <div><h3>{title}</h3><p className="lead">{text}</p></div>
+            </article>
+          ))}
         </section>
 
         <section id="how" className="reveal">
-          <h2>{s.howHead}</h2>
-          <div dir="ltr">
-            <GlassCarousel key={lang} aria-label={s.howHead} slideSize="min(82cqw, 340px)">
-              <GlassCarouselSlides>
-                {s.stages.map(([name, text, file], i) => (
-                  <GlassCarouselItem key={name}>
-                    <div className="slide" dir={s.dir}><b>{i + 1}</b><h3>{name}</h3><p>{text}</p><code dir="ltr">{file}</code></div>
-                  </GlassCarouselItem>
-                ))}
-              </GlassCarouselSlides>
-              <GlassCarouselControls><GlassCarouselPrevious /><GlassCarouselIndicators /><GlassCarouselNext /></GlassCarouselControls>
-            </GlassCarousel>
+          <h2>{s.stepsHead}</h2>
+          <ol>{s.steps.map(([title, text]) => <li key={title}><h3>{title}</h3><p className="lead">{text}</p></li>)}</ol>
+        </section>
+
+        <section id="install" className="reveal">
+          <h2>{s.installHead}</h2>
+          <div className="platforms" role="radiogroup" aria-label={s.installHead} dir="ltr">
+            {PLATFORMS.map((p) => (
+              <button key={p.id} type="button" role="radio" className="title-5" aria-checked={p.id === platform} onClick={() => setPlatform(p.id)}><Icon svg={p.icon} />{p.name}</button>
+            ))}
           </div>
+          <Command s={s} platform={platform} />
+          <p className="caption-2 need">{s.need}</p>
         </section>
 
         <section id="faq" className="reveal">
           <h2>{s.faqHead}</h2>
-          <GlassAccordion key={lang} variant="tiles" className="faq">
-            {s.faqs.map(([q, a]) => (
-              <GlassAccordionItem key={q} value={q}><GlassAccordionTrigger>{q}</GlassAccordionTrigger><GlassAccordionContent>{a}</GlassAccordionContent></GlassAccordionItem>
-            ))}
-          </GlassAccordion>
+          {s.faqs.map(([q, a]) => <details key={q} name="faq"><summary className="title-2">{q}<Plus size={20} /></summary><p className="lead">{a}</p></details>)}
         </section>
 
         <section className="reveal final">
-          <Clapperboard size={40} />
           <h2>{s.cta}</h2>
-          <GlassButton size="lg" material="tinted" className="dark-btn" onClick={() => go('install')}>{s.install}</GlassButton>
+          <Command s={s} platform="claude-code" />
         </section>
       </main>
 
-      <footer><Logo /><a href={REPO}>GitHub</a><a href={`${REPO}/tree/main/docs`}>{s.docs}</a><a href="https://github.com/Aymendjmax/Resol-ui-motion-sound-skill">Resolui</a><span>MIT</span></footer>
-
-      <div className="tabbar" dir="ltr">
-        <GlassTabBar<Section> aria-label="sections" value={section} onValueChange={(v) => { setSection(v); go(v) }}
-          items={SECTIONS.map((value) => ({ value, label: links[value], icon: icons[value] }))} />
-      </div>
-      <GlassToaster side="top" />
+      <footer className="caption-1">
+        <Logo />
+        <a href={`${REPO}/tree/main/docs`}>{s.docs}</a>
+        <a href={`${REPO}/blob/main/LICENSE`}>{s.license}</a>
+        <a href="./privacy.html">{s.privacy}</a>
+        <a href="https://github.com/Aymendjmax/Resol-ui-motion-sound-skill">Resolui</a>
+      </footer>
     </div>
   )
 }
