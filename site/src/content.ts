@@ -1,5 +1,6 @@
 export const T = {
   ar: {
+    foot: { tagline: 'فيديو موشن مبني بالكود، مشهدًا بمشهد.', product: 'المنتج', resources: 'الموارد', legal: 'قانوني' },
     dir: 'rtl', other: 'English', skip: 'تخطَّ إلى المحتوى', menu: 'القائمة', close: 'إغلاق', theme: 'بدّل بين الفاتح والداكن',
     nav: { film: 'الفيلم', how: 'الطريقة', install: 'التثبيت', faq: 'الأسئلة' },
     h1: ['فيديو موشن بهويتك،', 'مشهدًا بمشهد'], sub: 'سكيل يعلّم وكيلك أن يتفق معك على كل مشهد قبل أن يحرّكه، ثم يبني الفيديو بالكود.',
@@ -14,6 +15,7 @@ export const T = {
     cta: 'ابدأ بأول مشهد لك', privacy: 'الخصوصية', license: 'الرخصة', docs: 'التوثيق',
   },
   en: {
+    foot: { tagline: 'Motion video built in code, scene by scene.', product: 'Product', resources: 'Resources', legal: 'Legal' },
     dir: 'ltr', other: 'العربية', skip: 'Skip to content', menu: 'Menu', close: 'Close', theme: 'Switch light and dark',
     nav: { film: 'Film', how: 'Method', install: 'Install', faq: 'FAQ' },
     h1: ['Motion video in your identity,', 'scene by scene'], sub: 'A skill that makes your agent agree on every scene with you before it moves, then builds the video in code.',

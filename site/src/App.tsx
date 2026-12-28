@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { T, type Lang } from './content'
-import { REPO, SLUG } from './config'
+import { SLUG } from './config'
 import { CommandBar } from './ui/CommandBar'
 import { Faq, Steps } from './ui/Accordions'
+import { Footer } from './ui/Footer'
 import { Header } from './ui/Header'
 import { Install } from './ui/Install'
 import { Player } from './ui/Player'
-import { Logo, still } from './ui/common'
+import { still } from './ui/common'
 
 /** Muted loop that plays only while on screen. */
 function Clip({ name }: { name: string }) {
@@ -111,13 +112,7 @@ export function App() {
         </section>
       </main>
 
-      <footer className="caption-1">
-        <Logo />
-        <a href={`${REPO}/tree/main/docs`}>{s.docs}</a>
-        <a href={`${REPO}/blob/main/LICENSE`}>{s.license}</a>
-        <a href="./privacy.html">{s.privacy}</a>
-        <a href="https://github.com/Aymendjmax/Resol-ui-motion-sound-skill">Resolui</a>
-      </footer>
+      <Footer s={s} />
     </div>
   )
 }
