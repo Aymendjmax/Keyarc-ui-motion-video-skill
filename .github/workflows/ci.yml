@@ -15,3 +15,4 @@ jobs:
       - run: node skill/tests/text-motion.test.js
       - run: node skill/tests/validate-plan.test.js
       - run: python skill/tests/library.test.py
+      - run: python skill/tests/bundle.test.py

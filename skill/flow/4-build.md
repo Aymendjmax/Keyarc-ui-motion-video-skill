@@ -1,5 +1,5 @@
 # Build scene by scene
-Start from `engine/template.html` (copy it and `engine/engine.js` into `project/`). The engine handles timing, camera, motion blur, loading and preview; **you design every shot**.
+Start from `engine/template.html` (copy it and `engine/engine.js` into `project/`). The engine handles timing, camera, motion blur, loading and preview; **you design every shot**. A page that imports `primitives/` will not open from disk by itself: `export.py`, `overlay.py` and `qa.py` handle it, and `python scripts/bundle.py project/video.html --out preview.html` makes the file you send as a player.
 
 Before rendering, validate the project plan with `validators/validate-plan.js` or an equivalent host-side check. A plan is not ready when it has missing focus windows, undocumented handoffs, tracks without motion roles, or overlaps without named anchors.
 

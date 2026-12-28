@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29
+
+- Fixed reversed and disconnected Arabic/RTL text in `text-motion.js`.
+- Pages importing `primitives/` now work from `file://` (new `scripts/bundle.py`).
+
 ## 2026-12-27
 
 - Keyarc identity and brand kit.

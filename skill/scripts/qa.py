@@ -25,11 +25,12 @@ for(const t of window.TEXTS){if(t.W!==W||t.H!==H)continue;const[x0,y0,x1,y1]=t.b
 return out}"""
 if a.page:
     from playwright.sync_api import sync_playwright
+    from bundle import page_uri
     with sync_playwright() as pw:
         b = pw.chromium.launch(); g = b.new_page(); errors = []; g.on("pageerror", lambda e: errors.append(str(e)))
         g.add_init_script(HOOK)
         if a.size: g.add_init_script("window.FORMAT={width:%s,height:%s}" % tuple(a.size.split("x")))
-        g.goto(pathlib.Path(a.page).resolve().as_uri()); g.wait_for_function("window.render && window.TOTAL"); g.evaluate("window.ready")
+        g.goto(page_uri(a.page)); g.wait_for_function("window.render && window.TOTAL"); g.evaluate("window.ready")
         fps, total = g.evaluate("[window.FPS, window.TOTAL]"); seen = {}
         for f in range(0, total, max(1, round(fps * a.step))):
             for kind, text in g.evaluate(CHECK, f): seen.setdefault((kind, text), []).append(f / fps)

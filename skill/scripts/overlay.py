@@ -4,6 +4,7 @@ import argparse, base64, io, json, pathlib, subprocess
 from fractions import Fraction
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from bundle import page_uri
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("footage"); p.add_argument("page"); p.add_argument("--out", default="edited.mp4")
 p.add_argument("--protect", action="append", default=[], help="x,y,w,h that graphics must not cover (face)")
@@ -20,7 +21,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(); g = b.new_page(); errors = []
     g.on("pageerror", lambda e: errors.append(str(e)))
     g.add_init_script(f"window.FOOTAGE={json.dumps(dict(width=W, height=H, fps=fps, duration=duration))}")
-    g.goto(pathlib.Path(a.page).resolve().as_uri()); g.wait_for_function("window.render && window.TOTAL")
+    g.goto(page_uri(a.page)); g.wait_for_function("window.render && window.TOTAL")
     g.evaluate("window.ready")
     if errors: raise SystemExit(errors[0])
     def frame(f):
