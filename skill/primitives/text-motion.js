@@ -1,6 +1,20 @@
 import { clamp, cubicInOut, cubicOut, expoOut, lerp, spring } from './curves.js';
 
 const RTL = /[\u0590-\u08FF\uFB1D-\uFEFC]/;
+const JOINED = /[\u0600-\u08FF\uFB50-\uFDFF\uFE70-\uFEFC]/;   // Arabic-family letters connect: never split them
+const LTR = /[A-Za-z0-9\u00C0-\u024F]/;
+const isLtr = text => LTR.test(text) && !RTL.test(text);
+
+/** Left-to-right drawing order of logical units; in RTL text, Latin/number runs keep their own order. */
+function visualOrder(units, direction) {
+  if (direction !== 'rtl') return units.map((_, i) => i);
+  const runs = [];
+  units.forEach((unit, i) => {
+    const ltr = isLtr(unit.text), last = runs.at(-1);
+    if (ltr && last?.ltr) last.items.push(i); else runs.push({ ltr, items: [i] });
+  });
+  return runs.reverse().flatMap(run => run.items);
+}
 const PRESET = Object.freeze({
   'word-blur-up': { label: 'Word-by-word Blur Up', granularity: 'words', role: 'reveal', useFor: ['voiceover emphasis', 'editorial explainer'], avoidFor: ['dense paragraphs', 'rapid factual lists'], duration: [16, 36], curve: 'cubicOut', blur: true },
   'fade-up-words': { label: 'Fade Up Words', granularity: 'words', role: 'reveal', useFor: ['clean editorial entrance'], avoidFor: ['high urgency', 'decorative filler'], duration: [12, 28], curve: 'cubicOut', blur: false },
@@ -37,16 +51,18 @@ export function textMotionState(name, options = {}) {
   const text = String(options.text ?? '');
   const frame = Number(options.frame ?? 0);
   const start = Number(options.start ?? 0);
+  // Joined scripts cannot be animated letter by letter: fall back to whole words.
+  const granularity = spec.granularity === 'chars' && JOINED.test(text) ? 'words' : spec.granularity;
   const duration = Number(options.duration ?? Math.round((spec.duration[0] + spec.duration[1]) / 2));
-  const stagger = Number(options.stagger ?? (spec.granularity === 'chars' ? 1.5 : spec.granularity === 'words' ? 4 : 0));
-  const units = unitsFor(text, spec.granularity);
+  const stagger = Number(options.stagger ?? (granularity === 'chars' ? 1.5 : granularity === 'words' ? 4 : 0));
+  const units = unitsFor(text, granularity);
   const span = Math.max(1, duration + Math.max(0, units.length - 1) * stagger);
   const overall = ease(spec.curve === 'spring' ? 'cubicOut' : spec.curve, (frame - start) / span);
   const state = units.map(unit => {
     const p = unitProgress(unit.index, units.length, frame, start, duration, stagger, spec.curve === 'spring' ? 'cubicOut' : spec.curve, spec.step);
     const flicker = spec.flicker && p < 1 ? 0.25 + 0.75 * ((Math.sin((frame - start) * 1.7 + unit.index * 2.3) + 1) / 2) : 1;
     const settled = p >= 1;
-    const positionY = spec.mask ? 28 * (1 - p) : spec.granularity === 'chars' ? 5 * (1 - p) : spec.granularity === 'words' ? 28 * (1 - p) : 0;
+    const positionY = spec.mask ? 28 * (1 - p) : granularity === 'chars' ? 5 * (1 - p) : granularity === 'words' ? 28 * (1 - p) : 0;
     return {
       index: unit.index,
       text: unit.value,
@@ -54,15 +70,16 @@ export function textMotionState(name, options = {}) {
       alpha: p * flicker,
       x: 0,
       y: positionY,
-      blur: spec.blur ? (spec.granularity === 'whole' ? 15 : 10) * (1 - p) : 0,
-      scale: name === 'scale-pop' ? lerp(.65, 1, spring(p, 5, 10)) : name === 'bounce-text' ? lerp(.92, 1, spring(p, 4.5, 12)) : 1,
+      blur: spec.blur ? (granularity === 'whole' ? 15 : 10) * (1 - p) : 0,
+      // letter spacing breaks RTL text, so tracking becomes a gentle scale there
+      scale: spec.tracking && RTL.test(text) ? lerp(.96, 1, cubicInOut(p)) : name === 'scale-pop' ? lerp(.65, 1, spring(p, 5, 10)) : name === 'bounce-text' ? lerp(.92, 1, spring(p, 4.5, 12)) : 1,
       rotation: spec.rotation ? lerp(-12, 0, p) : 0,
-      tracking: spec.tracking ? lerp(.45, -.04, cubicInOut(p)) : 0,
+      tracking: spec.tracking && !RTL.test(text) ? lerp(.45, -.04, cubicInOut(p)) : 0,
       clip: Boolean(spec.mask),
       settled,
     };
   });
-  return { name, text, role: spec.role, granularity: spec.granularity, frame, start, duration, stagger, overallProgress: overall, units: state, direction: options.rtl || RTL.test(text) ? 'rtl' : 'ltr' };
+  return { name, text, role: spec.role, granularity, frame, start, duration, stagger, overallProgress: overall, units: state, direction: (options.rtl ?? RTL.test(text)) ? 'rtl' : 'ltr' };
 }
 
 /** Draw one preset with Canvas 2D. Layout is centered and direction-aware. */
@@ -75,11 +92,12 @@ export function drawTextMotion(ctx, options = {}) {
   const gap = ctx.measureText(' ').width;
   const total = widths.reduce((sum, width) => sum + width, 0) + gap * Math.max(0, widths.length - 1);
   let cursor = x - total / 2;
-  state.units.forEach((unit, index) => {
+  visualOrder(state.units, state.direction).forEach(index => {
+    const unit = state.units[index];
     const width = widths[index];
     ctx.save();
     ctx.globalAlpha *= clamp(unit.alpha);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = state.direction;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = isLtr(unit.text) ? 'ltr' : state.direction;
     if (unit.blur > .1) ctx.filter = `blur(${unit.blur}px)`;
     ctx.translate(cursor + width / 2, y + unit.y);
     ctx.rotate(unit.rotation * Math.PI / 180);

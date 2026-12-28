@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { TEXT_MOTION_PRESETS, textMotionBoardKeys, textMotionState } from '../primitives/text-motion.js';
+import { TEXT_MOTION_PRESETS, drawTextMotion, textMotionBoardKeys, textMotionState } from '../primitives/text-motion.js';
 
 const names = Object.keys(TEXT_MOTION_PRESETS);
 assert.equal(names.length, 12);
@@ -16,4 +16,17 @@ assert.equal(rtl.direction, 'rtl');
 assert.equal(textMotionState('typewriter', { text: 'ABC', frame: 0 }).units.filter(x => x.alpha > 0).length, 0);
 assert.equal(textMotionState('typewriter', { text: 'ABC', frame: 100 }).units.filter(x => x.alpha > 0).length, 3);
 assert.throws(() => textMotionState('not-a-preset'), /Unknown text motion preset/);
+const draw = (preset, text) => {
+  const calls = []; let x = 0;
+  const ctx = { font: '40px sans-serif', canvas: { width: 900, height: 500 }, globalAlpha: 1, save() {}, restore() { x = 0; }, translate(v) { x = v; }, rotate() {}, scale() {}, beginPath() {}, rect() {}, clip() {},
+    measureText: s => ({ width: s.length * 10 }), fillText: s => calls.push([x, s]) };
+  drawTextMotion(ctx, { preset, text, frame: 999 });
+  return calls.sort((a, b) => a[0] - b[0]).map(c => c[1]);
+};
+const AR = '\u0627\u0635\u0646\u0639 \u0623\u0641\u0643\u0627\u0631\u0627';
+assert.deepEqual(draw('fade-up-words', AR), AR.split(' ').reverse(), 'first Arabic word must be rightmost');
+for (const preset of ['character-blur-reveal', 'typewriter']) assert.deepEqual(draw(preset, AR), AR.split(' ').reverse(), `${preset} must keep Arabic words joined`);
+assert.deepEqual(draw('tracking-expand', AR), [AR], 'Arabic is never letter spaced');
+assert.deepEqual(draw('fade-up-words', `${AR} Motion Lab`), ['Motion', 'Lab', ...AR.split(' ').reverse()]);
+assert.deepEqual(draw('fade-up-words', 'Move ideas'), ['Move', 'ideas']);
 console.log(`text-motion tests passed (${names.length} presets)`);
